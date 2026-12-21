@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { NumrSession } from "../src/shared/numr-session.js";
+import { RatesService } from "../src/shared/rates-service.js";
 import init, { WasmEngine } from "../pkg/core/numr_core.js";
 import initEditor, {
 	expressionPrefixUtf16Len,
@@ -168,6 +169,59 @@ test("generated WASM includes tenge aliases, rates, tokenization, and totals", a
 	} finally {
 		engine.free();
 	}
+});
+
+test("generated WASM recognizes ISO currencies without overriding units or variables", async () => {
+	await initializeCore();
+	await initializeEditor();
+	const conversion = "100 THB in MAD";
+	const tokens = JSON.parse(tokenize(conversion));
+	assert.deepEqual(tokens.filter(t => t.token_type === "currency").map(t => t.text), ["THB", "MAD"]);
+	const engine = new WasmEngine();
+	try {
+		assert.equal(engine.apply_rates(JSON.stringify({ THB: 40, MAD: 10 })), 2);
+		const content = [conversion, "1 CUP in L", "MAD = 7", "2 MAD", "0.01697187 USD"].join("\n");
+		const { results } = JSON.parse(engine.eval_document_full(content));
+		assert.deepEqual(results.map(({ result }) => result), ["MAD25.00", "0.24 L", "7", "14", "$0.01697"]);
+	} finally {
+		engine.free();
+	}
+});
+
+test("a partial cache retries on reload without treating fiat BTC quotes as prices", async () => {
+	await initializeCore();
+	const values = new Map();
+	const storage = { getItem: key => values.get(key), setItem: (key, value) => values.set(key, value) };
+	let calls = 0;
+	async function load(time) {
+		const engine = new WasmEngine();
+		const service = new RatesService(new NumrSession({ engine }), {
+			storage,
+			now: () => time,
+			fetchImpl: async url => {
+				calls++;
+				if (String(url).includes("open.er-api")) {
+					return Response.json({ rates: { THB: 40, MAD: 10, BTC: 0.00001 } });
+				}
+				return time < 61_000 ? new Response(null, { status: 503 }) : Response.json({ bitcoin: { usd: 50000 } });
+			},
+		});
+		try {
+			const result = await service.initialize();
+			const { results } = JSON.parse(engine.eval_document_full("100 THB in MAD\n1 BTC in USD"));
+			assert.equal(results[0].result, "MAD25.00");
+			if (result.status === "partial") assert.equal(result.rates.BTC, undefined);
+			else assert.equal(results[1].result, "$50000.00");
+			return [result.source, result.status, calls];
+		} finally {
+			service.dispose();
+			engine.free();
+		}
+	}
+	assert.deepEqual(await load(1000), ["network", "partial", 2]);
+	assert.deepEqual(await load(60_999), ["cache", "partial", 2]);
+	assert.deepEqual(await load(61_000), ["network", "success", 4]);
+	assert.deepEqual(await load(122_000), ["cache", "success", 4]);
 });
 
 test("generated WASM evaluates statistics and typed angles", async () => {

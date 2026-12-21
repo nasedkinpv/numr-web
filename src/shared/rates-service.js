@@ -6,6 +6,7 @@ export const DEFAULT_CRYPTO_RATES_URL =
 	"https://api.coingecko.com/api/v3/simple/price";
 
 const DEFAULT_CACHE_TTL_MS = 60 * 60 * 1000;
+const PARTIAL_RETRY_MS = 60_000;
 
 export class RatesService {
 	constructor(
@@ -22,6 +23,8 @@ export class RatesService {
 		} = {},
 	) {
 		this.session = session;
+		this.fiatCodes = new Set(session.getCurrencyCatalog().filter(c => !c.is_crypto).map(c => c.code));
+		this.cryptoCurrencies = session.getCryptoCurrencies().map(({ code, coingecko_id }) => [code, coingecko_id]);
 		this.storage = createSafeStorage(storage);
 		// Optional host-side cache shared with other numr frontends:
 		// { load(): Promise<{ rates, timestamp } | null>, save(rates, timestamp) }.
@@ -63,9 +66,17 @@ export class RatesService {
 	async initialize() {
 		if (this.disposed) throw new Error("Rates service has been disposed");
 		const cached = this.loadCached() ?? (await this.#loadStore());
-		return cached
-			? { status: "success", source: "cache", ...cached }
-			: this.refresh();
+		if (!cached) return this.refresh();
+		const warning = this.#isPartial(cached.rates);
+		if (warning && this.now() - cached.timestamp >= PARTIAL_RETRY_MS) {
+			try {
+				return await this.refresh();
+			} catch (error) {
+				// Keep the usable cached family when both providers are offline.
+				if (this.disposed) throw error;
+			}
+		}
+		return { status: warning ? "partial" : "success", source: "cache", warning, ...cached };
 	}
 
 	async #loadStore() {
@@ -108,10 +119,9 @@ export class RatesService {
 	async #refresh() {
 		if (!this.fetchImpl) throw new Error("Fetch API is unavailable");
 
-		const cryptoCurrencies = this.#cryptoCurrencies();
 		const [fiatResult, cryptoResult] = await Promise.allSettled([
 			this.#fetchFiat(),
-			this.#fetchCrypto(cryptoCurrencies),
+			this.#fetchCrypto(this.cryptoCurrencies),
 		]);
 		const fiat = fiatResult.status === "fulfilled" ? fiatResult.value : {};
 		const crypto =
@@ -131,25 +141,25 @@ export class RatesService {
 		this.session.applyRates(rates);
 		const timestamp = this.now();
 		this.#store(rates, timestamp);
+		const warning = this.#isPartial(rates);
 		return {
-			status: "success",
+			status: warning ? "partial" : "success",
 			source: "network",
 			rates,
 			timestamp,
-			warning:
-				fiatResult.status === "rejected" || cryptoResult.status === "rejected",
+			warning,
 		};
 	}
 
-	#cryptoCurrencies() {
-		return this.session
-			.getCryptoCurrencies()
-			.map(({ code, coingecko_id: id }) => [code, id]);
+	#isPartial(rates) {
+		return !Object.keys(rates).some(code => this.fiatCodes.has(code)) ||
+			(this.cryptoCurrencies.length > 0 && !this.cryptoCurrencies.some(([code]) => Object.hasOwn(rates, code)));
 	}
 
 	async #fetchFiat() {
 		const data = await this.#fetchJson(this.fiatUrl);
-		return data.rates && typeof data.rates === "object" ? data.rates : {};
+		// Fiat quotes are units per USD, never USD per crypto token.
+		return Object.fromEntries(Object.entries(data.rates ?? {}).filter(([code]) => this.fiatCodes.has(code)));
 	}
 
 	async #fetchCrypto(currencies) {

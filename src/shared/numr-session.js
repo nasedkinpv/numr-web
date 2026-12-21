@@ -46,17 +46,19 @@ export class NumrSession {
 		return this.variableNames;
 	}
 
-	getCryptoCurrencies() {
+	getCurrencyCatalog() {
 		try {
 			return parseWasmJson(
 				this.engine.get_currency_catalog(),
 				"currency catalog",
-			).filter(
-				({ is_crypto: isCrypto, coingecko_id: id }) => isCrypto && id,
 			);
 		} catch {
 			return [];
 		}
+	}
+
+	getCryptoCurrencies() {
+		return this.getCurrencyCatalog().filter(({ is_crypto, coingecko_id }) => is_crypto && coingecko_id);
 	}
 
 	tokenizeLine(text, variableNames = "") {

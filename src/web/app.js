@@ -118,7 +118,7 @@ const $ = {
 };
 
 // Rate fetch status
-let rateStatus = "idle"; // 'idle' | 'loading' | 'success' | 'error'
+let rateStatus = "idle";
 let shareStatusTimer = null;
 
 // ============================================================================
@@ -142,7 +142,7 @@ async function initializeRates() {
 	try {
 		const result = await service.initialize();
 		if (service !== ratesService) return;
-		updateRateStatus("success", result.timestamp);
+		updateRateStatus(result.status, result.timestamp);
 		editor?.evaluateNow();
 	} catch (error) {
 		if (service !== ratesService) return;
@@ -160,7 +160,7 @@ async function fetchRates(source = "auto") {
 
 	try {
 		const result = await ratesService.refresh();
-		updateRateStatus("success", result.timestamp);
+		updateRateStatus(result.status, result.timestamp);
 		if (source === "manual") {
 			trackEvent("Rates Refreshed");
 		}
@@ -647,6 +647,9 @@ function updateRateStatus(status, timestamp = null) {
 		case "success":
 			$.btnRates.classList.add("success");
 			$.btnRates.title = `Rates updated: ${timestamp ? formatTime(parseInt(timestamp)) : "now"}`;
+			break;
+		case "partial":
+			$.btnRates.title = "Some rates unavailable. Click to retry.";
 			break;
 		case "error":
 			$.btnRates.classList.add("error");

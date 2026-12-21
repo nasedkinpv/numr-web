@@ -321,9 +321,9 @@ export class NumrCalculator extends HTMLElement {
 		if (!ratesService || this._rateStatus === "loading") return;
 		this._setRateStatus("loading");
 		try {
-			await ratesService[operation]();
+			const result = await ratesService[operation]();
 			if (ratesService !== this._ratesService) return;
-			this._setRateStatus("success");
+			this._setRateStatus(result.status);
 			this._editor?.evaluateNow();
 		} catch (error) {
 			if (ratesService !== this._ratesService) return;
@@ -360,7 +360,10 @@ export class NumrCalculator extends HTMLElement {
 	_setRateStatus(status) {
 		this._rateStatus = status;
 		const button = this.shadowRoot?.querySelector("button");
-		if (button) button.className = status;
+		if (button) {
+			button.className = status;
+			button.title = status === "partial" ? "Some rates unavailable. Click to retry." : "Refresh exchange rates";
+		}
 	}
 
 	_renderLoading() {

@@ -23,6 +23,7 @@ function session() {
 		applyRates(rates) {
 			this.applied.push(rates);
 		},
+		getCurrencyCatalog: () => [{ code: "EUR", is_crypto: false }, { code: "BTC", is_crypto: true }],
 		getCryptoCurrencies: () => [{ code: "BTC", coingecko_id: "bitcoin" }],
 	};
 }
