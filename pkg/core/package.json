@@ -2,7 +2,7 @@
   "name": "numr-core",
   "type": "module",
   "description": "Core calculation engine for numr - expression parsing, evaluation, and unit handling",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "license": "MIT",
   "repository": {
     "type": "git",
