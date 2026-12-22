@@ -118,14 +118,6 @@ const COMPONENT_STYLES = `
   }
 
   .total-label { color: var(--numr-text-muted, #6b7280); }
-  .numr-token-number { color: var(--numr-token-number, #b898f4); }
-  .numr-token-operator, .numr-token-keyword { color: var(--numr-token-operator, #f47898); }
-  .numr-token-variable { color: var(--numr-token-variable, #f4a860); }
-  .numr-token-unit { color: var(--numr-token-unit, #f4e878); }
-  .numr-token-currency, .numr-token-function { color: var(--numr-token-currency, #f4c244); }
-  .numr-token-comment { color: var(--numr-token-comment, #7d7868); font-style: italic; }
-  .numr-token-text { color: var(--numr-token-text, #eceef4); }
-  .numr-token-punctuation { color: var(--numr-token-punctuation, #a8a498); }
 `;
 
 function booleanProperty(attribute) {

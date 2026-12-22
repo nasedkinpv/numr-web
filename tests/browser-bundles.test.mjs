@@ -83,11 +83,12 @@ test("browser surfaces share the semantic color contract", async () => {
 		"unit",
 		"currency",
 		"comment",
+		"label",
 		"text",
 		"punctuation",
 	]) {
 		assert.match(styles, new RegExp(`--numr-token-${token}:`));
-		assert.match(component, new RegExp(`var\\(--numr-token-${token}`));
+		assert.match(editor, new RegExp(`var\\(--numr-token-${token}`));
 	}
 	assert.match(styles, /--numr-token-unit:\s*#f4e878/);
 	assert.match(styles, /--numr-token-text:\s*#eceef4/);

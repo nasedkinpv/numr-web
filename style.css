@@ -299,15 +299,6 @@ header {
     overflow: hidden;
 }
 
-/* Footer token colors use the same classes as the editor gutters. */
-.numr-token-number { color: var(--numr-token-number); }
-.numr-token-operator, .numr-token-keyword { color: var(--numr-token-operator); }
-.numr-token-variable { color: var(--numr-token-variable); }
-.numr-token-unit { color: var(--numr-token-unit); }
-.numr-token-currency, .numr-token-function { color: var(--numr-token-currency); }
-.numr-token-comment { color: var(--numr-token-comment); font-style: italic; }
-.numr-token-text { color: var(--numr-token-text); }
-.numr-token-punctuation { color: var(--numr-token-punctuation); }
 
 /* Footer */
 footer {

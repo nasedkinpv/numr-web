@@ -19,6 +19,7 @@ import {
 	insertNewline,
 	standardKeymap,
 } from "@codemirror/commands";
+import { StyleModule } from "style-mod";
 
 import {
 	appendTokenNodes,
@@ -438,6 +439,14 @@ const editorTheme = EditorView.theme(
 			backgroundColor:
 				"var(--numr-selection, rgba(236, 238, 244, 0.22))",
 		},
+	},
+	{ dark: true },
+);
+
+// Token colors for the whole document or shadow root that holds the editor, so the
+// totals in the footer use them too. The fallbacks are for embedding pages without a palette.
+const tokenColors = EditorView.styleModule.of(
+	new StyleModule({
 		".numr-token-number": { color: "var(--numr-token-number, #b898f4)" },
 		".numr-token-operator, .numr-token-keyword": {
 			color: "var(--numr-token-operator, #f47898)",
@@ -456,8 +465,7 @@ const editorTheme = EditorView.theme(
 		".numr-token-punctuation": {
 			color: "var(--numr-token-punctuation, #a8a498)",
 		},
-	},
-	{ dark: true },
+	}),
 );
 
 export class NumrEditor {
@@ -534,6 +542,7 @@ export class NumrEditor {
 			syntaxHighlighting(this.session),
 			separators(this.session),
 			editorTheme,
+			tokenColors,
 		];
 	}
 

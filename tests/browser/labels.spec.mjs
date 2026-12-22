@@ -66,3 +66,23 @@ test("the interface fills the width unless the centered column is on", async ({ 
 	expect((await box(".numr-line-numbers")).x).toBe(0);
 	expect(right(await box(".numr-results"))).toBe(400);
 });
+
+test("the footer and the embedded component use the editor's token colors", async ({ page }) => {
+	const color = (selector) =>
+		page.locator(selector).first().evaluate((el) => getComputedStyle(el).color);
+	await page.locator(".cm-line").nth(0).click();
+	await page.keyboard.press("End");
+	await page.keyboard.type(" USD");
+	await expect(page.locator("#totals .numr-token-currency").first()).toBeVisible();
+	const palette = await page.evaluate(() => {
+		const probe = document.body.appendChild(document.createElement("i"));
+		probe.style.color = "var(--numr-token-currency)";
+		return getComputedStyle(probe).color;
+	});
+	expect(await color("#totals .numr-token-currency")).toBe(palette);
+	expect(await color(".numr-results .numr-token-currency")).toBe(palette);
+
+	await page.goto("/demo.html");
+	await expect(page.locator("numr-calculator .cm-line [class*=numr-token-]").first()).toBeVisible();
+	expect(await color("numr-calculator .cm-line .numr-token-number")).toBe("rgb(184, 152, 244)");
+});
