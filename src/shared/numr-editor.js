@@ -361,11 +361,7 @@ const editorTheme = EditorView.theme(
 			padding: "0.5rem 0",
 			caretColor: "var(--numr-accent, #eceef4)",
 		},
-		// On a wide screen the results stay next to the text, not at the far edge.
-		".cm-content.cm-lineWrapping": {
-			minWidth: "0",
-			maxWidth: "calc(var(--numr-text-width, 80ch) + 1.5rem)",
-		},
+		".cm-content.cm-lineWrapping": { minWidth: "0" },
 		".cm-line": { padding: "0 0.75rem" },
 		".cm-gutters": {
 			backgroundColor: "var(--numr-bg-primary, #1a1c1e)",

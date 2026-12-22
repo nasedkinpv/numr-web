@@ -108,6 +108,7 @@ const $ = {
 	btnRates: null,
 	lineWrapping: null,
 	lineNumbers: null,
+	centered: null,
 	decimalPlaces: null,
 	themeInputs: [],
 	btnShare: null,
@@ -188,6 +189,8 @@ async function init() {
 	$.btnRates = document.getElementById("btn-rates");
 	$.lineWrapping = document.getElementById("setting-wrap");
 	$.lineNumbers = document.getElementById("setting-line-numbers");
+	$.centered = document.getElementById("setting-centered");
+	setCentered(safeStorage.getItem(STORAGE_KEYS.centered) === "true");
 	$.decimalPlaces = document.getElementById("decimal-places");
 	$.themeInputs = Array.from(document.querySelectorAll('input[name="theme"]'));
 	for (const input of $.themeInputs) input.checked = input.value === loadTheme();
@@ -265,6 +268,10 @@ function setupEventListeners() {
 	}
 	$.lineWrapping?.addEventListener("change", () => setLineWrapping($.lineWrapping.checked));
 	$.lineNumbers?.addEventListener("change", () => setLineNumbers($.lineNumbers.checked));
+	$.centered?.addEventListener("change", () => {
+		setCentered($.centered.checked);
+		safeStorage.setItem(STORAGE_KEYS.centered, String($.centered.checked));
+	});
 	$.btnRates.addEventListener("click", () => {
 		if (rateStatus !== "loading") fetchRates("manual");
 	});
@@ -334,6 +341,11 @@ function setLineNumbers(enabled) {
 
 function updateLineNumbersControl() {
 	if ($.lineNumbers && editor) $.lineNumbers.checked = editor.showLineNumbers;
+}
+
+function setCentered(enabled) {
+	document.body.classList.toggle("centered", enabled);
+	if ($.centered) $.centered.checked = enabled;
 }
 
 // ============================================================================

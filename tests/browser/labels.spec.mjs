@@ -41,13 +41,28 @@ test("a separator shows its title until it is edited", async ({ page }) => {
 		.toContain("# --- Trip!");
 });
 
-test("results stay near the text on a wide screen", async ({ page }) => {
+test("the interface fills the width unless the centered column is on", async ({ page }) => {
+	const box = (selector) => page.locator(selector).boundingBox();
+	const right = ({ x, width }) => x + width;
 	await page.setViewportSize({ width: 1600, height: 640 });
-	const content = await page.locator(".cm-content").boundingBox();
-	const results = await page.locator(".numr-results").boundingBox();
-	expect(content.width).toBeLessThan(800);
-	expect(Math.abs(results.x - (content.x + content.width))).toBeLessThan(2);
+	expect(right(await box(".numr-results"))).toBeGreaterThan(1580);
+
+	await page.locator("#btn-settings").click();
+	const toggle = page.locator("#setting-centered");
+	await expect(toggle).not.toBeChecked();
+	await toggle.click();
+	expect(await page.evaluate(() => localStorage.getItem("numr-centered"))).toBe("true");
+	const numbers = await box(".numr-line-numbers");
+	const results = await box(".numr-results");
+	expect(right(results) - numbers.x).toBeCloseTo(840, -1);
+	expect(numbers.x).toBeCloseTo(1600 - right(results), -1);
+	for (const selector of ["header .logo", "#btn-settings"]) {
+		expect(Math.abs((await box(selector)).x - numbers.x)).toBeLessThan(16);
+	}
+	expect(Math.abs(right(await box("#totals")) - right(results))).toBeLessThan(16);
+	expect((await box("footer")).width).toBe(1600);
+
 	await page.setViewportSize({ width: 400, height: 640 });
-	const narrow = await page.locator(".numr-results").boundingBox();
-	expect(narrow.x + narrow.width).toBeLessThanOrEqual(400);
+	expect((await box(".numr-line-numbers")).x).toBe(0);
+	expect(right(await box(".numr-results"))).toBe(400);
 });

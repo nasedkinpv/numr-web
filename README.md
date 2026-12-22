@@ -31,7 +31,7 @@ The web interface for [numr](https://github.com/nasedkinpv/numr), powered by the
 Use `<numr-calculator>` on any page:
 
 ```html
-<script type="module" src="https://numr.cc/numr-calculator.js?v=ec5962a849"></script>
+<script type="module" src="https://numr.cc/numr-calculator.js?v=a525ff9b8f"></script>
 
 <numr-calculator autosave></numr-calculator>
 ```
@@ -68,7 +68,7 @@ calculator.decimalPlaces = undefined; // restore automatic formatting
 
 The `decimalPlaces` property accepts only integer numbers from 0 to 28 or `undefined`; invalid assignments throw `RangeError`. Invalid `decimal-places` attributes are rejected with a console warning and the previous valid attribute is restored. Precision is local to each component and is not loaded from or saved to the standalone app preference. It changes display rounding only, not stored arithmetic, content, selection, or undo history.
 
-The settings panel (gear button in the footer) holds line numbers, line wrapping, and the display precision; an empty precision field (`Auto`) restores the original value-specific formatting. This preference persists independently of the document; resetting it removes the saved override. Corrupt or unavailable storage falls back to `Auto`.
+The settings panel (gear button in the footer) holds line numbers, line wrapping, a centered column for wide screens (off by default), and the display precision; an empty precision field (`Auto`) restores the original value-specific formatting. This preference persists independently of the document; resetting it removes the saved override. Corrupt or unavailable storage falls back to `Auto`.
 
 The component emits:
 
@@ -100,7 +100,7 @@ numr-calculator {
 }
 ```
 
-Typography uses `--numr-font`, `--numr-font-mono`, `--numr-font-size`, and `--numr-line-height`. `--numr-text-width` (80ch by default) limits the text column while line wrapping is on, so on a wide screen the results stay next to the text. The open shadow root exposes the `container`, `header`, `editor`, and `footer` CSS parts.
+Typography uses `--numr-font`, `--numr-font-mono`, `--numr-font-size`, and `--numr-line-height`. The open shadow root exposes the `container`, `header`, `editor`, and `footer` CSS parts.
 
 ## Local Development
 

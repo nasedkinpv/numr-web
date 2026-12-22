@@ -333,6 +333,28 @@ footer {
     background: color-mix(in srgb, var(--numr-accent) 10%, transparent);
 }
 
+/* Optional centered column on wide screens: one inset for the header, editor and
+   footer, so the text, results and total share both edges. The bars keep their
+   full-width background. Below the column's width the inset is zero. */
+body.centered {
+    --centered-inset: max(0px, (100vw - 52.5rem) / 2);
+}
+
+body.centered header > :first-child,
+body.centered footer > :first-child { margin-left: var(--centered-inset); }
+
+body.centered header > :last-child,
+body.centered footer > :last-child { margin-right: var(--centered-inset); }
+
+body.centered .editor .cm-scroller { padding-inline: var(--centered-inset); }
+
+@media (min-width: 52.5rem) {
+    body.centered .editor .numr-line-numbers,
+    body.centered .editor .numr-results { border: none; }
+}
+
+body.centered #settings { left: calc(0.5rem + var(--centered-inset)); }
+
 /* Settings panel: native popover anchored above the footer */
 #settings {
     position: fixed;

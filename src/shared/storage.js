@@ -2,6 +2,7 @@ export const STORAGE_KEYS = Object.freeze({
 	document: "numr-document",
 	lineWrapping: "numr-line-wrapping",
 	lineNumbers: "numr-line-numbers",
+	centered: "numr-centered",
 	decimalPlaces: "numr-decimal-places",
 	theme: "numr-theme",
 	rates: "numr-rates",
