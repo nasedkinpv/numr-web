@@ -14,11 +14,18 @@ window.numrRatesStore = {
 // Open file and unsaved state
 // ---------------------------------------------------------------------------
 
-const documentState = { name: null, savedContent: "", dirty: false };
+// The unsaved state outlives the app: the text itself is restored from localStorage.
+const DIRTY_KEY = "numr-desktop-unsaved";
+const documentState = {
+	name: null,
+	savedContent: "",
+	dirty: localStorage.getItem(DIRTY_KEY) === "true",
+};
 const nameLabel = document.getElementById("document-name");
 
 function renderDocumentState() {
 	const { name, dirty } = documentState;
+	localStorage.setItem(DIRTY_KEY, String(dirty));
 	const label = `${name ?? "Untitled"}${dirty ? " •" : ""}`;
 	if (nameLabel) {
 		nameLabel.textContent = label;
@@ -35,9 +42,24 @@ function markSaved(name, content) {
 	renderDocumentState();
 }
 
-function openFromShell({ content, name }) {
-	if (!window.numrOpenDocument?.(content)) return;
+async function openFromShell({ id, content, name, restored }) {
+	// Unsaved edits of the last document come back with the app; keep them.
+	const keepEdits = restored && documentState.dirty;
+	if (!keepEdits && !(await window.numrOpenDocument(content))) return;
+	await core.invoke("accept_document", { id });
 	markSaved(name ?? null, content);
+	if (keepEdits) {
+		documentState.dirty = window.numrActions.getContent() !== content;
+		renderDocumentState();
+	}
+}
+
+// One at a time: each may wait for the user to answer.
+let opening = Promise.resolve();
+function queueOpen(payload) {
+	opening = opening
+		.then(() => openFromShell(payload))
+		.catch((error) => console.error("Failed to open a document:", error));
 }
 
 window.addEventListener("numr-document", ({ detail }) => {
@@ -102,10 +124,10 @@ if (!navigator.platform.startsWith("Mac")) {
 }
 
 await event.listen("menu-action", ({ payload }) => actions[payload]?.());
-await event.listen("open-document", ({ payload }) => openFromShell(payload));
+await event.listen("open-document", ({ payload }) => queueOpen(payload));
 
 await window.numrReady;
 renderDocumentState();
 for (const payload of await core.invoke("pending_documents")) {
-	openFromShell(payload);
+	queueOpen(payload);
 }

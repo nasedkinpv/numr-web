@@ -352,15 +352,20 @@ function setCentered(enabled) {
 // File Operations
 // ============================================================================
 
-function newDocument() {
-	const content = editor.getContent();
+/** Ask before replacing unsaved text. Tauri's `confirm` returns a promise, so await it. */
+async function mayReplaceDocument(question) {
 	const unsaved =
 		typeof window.numrDocumentIsDirty === "function"
 			? window.numrDocumentIsDirty()
-			: Boolean(content);
-	if (unsaved && !confirm("Create new document? Unsaved changes will be lost.")) {
+			: Boolean(editor.getContent());
+	return !unsaved || (await confirm(question));
+}
+
+async function newDocument() {
+	if (!(await mayReplaceDocument("Create new document? Unsaved changes will be lost."))) {
 		return;
 	}
+	const content = editor.getContent();
 	if (content.trim()) {
 		trackEvent("New Document Created");
 	}
@@ -408,8 +413,15 @@ function downloadFile(content) {
 	trackEvent("File Downloaded");
 }
 
-function openDocument(content) {
+/** Resolves to false when the current document stays open. */
+async function openDocument(content) {
 	if (!editor) return false;
+	if (
+		content !== editor.getContent() &&
+		!(await mayReplaceDocument("Open another document? Unsaved changes will be lost."))
+	) {
+		return false;
+	}
 	editor.setContent(content);
 	editor.focus();
 	trackEvent("File Imported");
@@ -673,6 +685,7 @@ function updateRateStatus(status, timestamp = null) {
 }
 
 window.numrActions = {
+	getContent: () => editor?.getContent() ?? "",
 	newDocument,
 	saveDocument: saveFile,
 	saveDocumentAs: saveFileAs,
