@@ -12,6 +12,11 @@ export class WasmEngine {
      */
     apply_rates(rates_json: string): number;
     /**
+     * Spellings of the cryptocurrencies registered on this engine, newline-separated,
+     * for `tokenizeWithNames`.
+     */
+    configured_crypto_names(): string;
+    /**
      * Evaluate a document and return results, totals, and variable names together.
      */
     eval_document_full(content: string): string;
@@ -23,6 +28,13 @@ export class WasmEngine {
      * Create an engine without filesystem or network I/O.
      */
     constructor();
+    /**
+     * Add a cryptocurrency to this engine only, as the native `[crypto]` config
+     * does. `aliases_json` is a JSON array of strings (or empty). Returns the
+     * skipped aliases as a JSON array. Rates for it are then accepted by
+     * `apply_rates` under its code; the page maps it to a price provider.
+     */
+    register_crypto(code: string, aliases_json: string): string;
     /**
      * Set display-only decimal precision; None restores the default formatting.
      * Existing values keep their full precision for subsequent calculations.
@@ -41,9 +53,11 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_wasmengine_free: (a: number, b: number) => void;
     readonly wasmengine_apply_rates: (a: number, b: number, c: number, d: number) => void;
+    readonly wasmengine_configured_crypto_names: (a: number, b: number) => void;
     readonly wasmengine_eval_document_full: (a: number, b: number, c: number, d: number) => void;
     readonly wasmengine_get_currency_catalog: (a: number, b: number) => void;
     readonly wasmengine_new: () => number;
+    readonly wasmengine_register_crypto: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly wasmengine_set_decimal_places: (a: number, b: number, c: number, d: number) => void;
     readonly init: () => void;
     readonly __wbindgen_export: (a: number, b: number, c: number) => void;

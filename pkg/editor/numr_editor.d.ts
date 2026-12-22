@@ -12,9 +12,20 @@ export function expressionPrefixUtf16Len(input: string): number;
 export function init(): void;
 
 /**
+ * Title of a separator line such as `# --- Home`; undefined for any other line.
+ */
+export function separatorTitle(input: string): string | undefined;
+
+/**
  * Tokenize a line and return JSON array of tokens
  */
 export function tokenize(input: string): string;
+
+/**
+ * Tokenize a line with known variables and the spellings of the
+ * cryptocurrencies configured on the engine, both newline-separated.
+ */
+export function tokenizeWithNames(input: string, variable_names: string, currency_names: string): string;
 
 /**
  * Tokenize a line and promote known variable references.
@@ -26,7 +37,9 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly expressionPrefixUtf16Len: (a: number, b: number) => number;
+    readonly separatorTitle: (a: number, b: number, c: number) => void;
     readonly tokenize: (a: number, b: number, c: number) => void;
+    readonly tokenizeWithNames: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => void;
     readonly tokenizeWithVariables: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly init: () => void;
     readonly __wbindgen_export: (a: number, b: number, c: number) => void;

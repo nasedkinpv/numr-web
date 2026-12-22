@@ -37,6 +37,27 @@ export class WasmEngine {
         }
     }
     /**
+     * Spellings of the cryptocurrencies registered on this engine, newline-separated,
+     * for `tokenizeWithNames`.
+     * @returns {string}
+     */
+    configured_crypto_names() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.wasmengine_configured_crypto_names(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            deferred1_0 = r0;
+            deferred1_1 = r1;
+            return getStringFromWasm0(r0, r1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
      * Evaluate a document and return results, totals, and variable names together.
      * @param {string} content
      * @returns {string}
@@ -87,6 +108,43 @@ export class WasmEngine {
         this.__wbg_ptr = ret;
         WasmEngineFinalization.register(this, this.__wbg_ptr, this);
         return this;
+    }
+    /**
+     * Add a cryptocurrency to this engine only, as the native `[crypto]` config
+     * does. `aliases_json` is a JSON array of strings (or empty). Returns the
+     * skipped aliases as a JSON array. Rates for it are then accepted by
+     * `apply_rates` under its code; the page maps it to a price provider.
+     * @param {string} code
+     * @param {string} aliases_json
+     * @returns {string}
+     */
+    register_crypto(code, aliases_json) {
+        let deferred4_0;
+        let deferred4_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            const ptr0 = passStringToWasm0(code, wasm.__wbindgen_export2, wasm.__wbindgen_export3);
+            const len0 = WASM_VECTOR_LEN;
+            const ptr1 = passStringToWasm0(aliases_json, wasm.__wbindgen_export2, wasm.__wbindgen_export3);
+            const len1 = WASM_VECTOR_LEN;
+            wasm.wasmengine_register_crypto(retptr, this.__wbg_ptr, ptr0, len0, ptr1, len1);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            var ptr3 = r0;
+            var len3 = r1;
+            if (r3) {
+                ptr3 = 0; len3 = 0;
+                throw takeObject(r2);
+            }
+            deferred4_0 = ptr3;
+            deferred4_1 = len3;
+            return getStringFromWasm0(ptr3, len3);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export(deferred4_0, deferred4_1, 1);
+        }
     }
     /**
      * Set display-only decimal precision; None restores the default formatting.

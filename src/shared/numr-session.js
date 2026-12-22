@@ -13,6 +13,7 @@ export class NumrSession {
 			tokenize: wasm.tokenize,
 			tokenizeWithVariables: wasm.tokenizeWithVariables,
 			expressionPrefixUtf16Len: wasm.expressionPrefixUtf16Len,
+			separatorTitle: wasm.separatorTitle,
 		});
 	}
 
@@ -21,11 +22,14 @@ export class NumrSession {
 		tokenize,
 		tokenizeWithVariables,
 		expressionPrefixUtf16Len,
+		separatorTitle,
 	}) {
 		this.engine = engine;
 		this.tokenize = tokenize;
 		this.tokenizeWithVariables = tokenizeWithVariables;
 		this.expressionPrefixUtf16Len = expressionPrefixUtf16Len;
+		/** Title of a separator line (`# --- Home`), undefined for other lines. */
+		this.separatorTitle = separatorTitle;
 		this.variableNames = "";
 	}
 

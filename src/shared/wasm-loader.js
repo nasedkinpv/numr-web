@@ -46,6 +46,7 @@ export async function loadNumrWasm({ basePath = "", version = "" } = {}) {
 			tokenize: editorModule.tokenize,
 			tokenizeWithVariables: editorModule.tokenizeWithVariables,
 			expressionPrefixUtf16Len: editorModule.expressionPrefixUtf16Len,
+			separatorTitle: editorModule.separatorTitle,
 		};
 	})();
 

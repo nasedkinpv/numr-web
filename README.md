@@ -31,7 +31,7 @@ The web interface for [numr](https://github.com/nasedkinpv/numr), powered by the
 Use `<numr-calculator>` on any page:
 
 ```html
-<script type="module" src="https://numr.cc/numr-calculator.js?v=52adb59b28"></script>
+<script type="module" src="https://numr.cc/numr-calculator.js?v=ec5962a849"></script>
 
 <numr-calculator autosave></numr-calculator>
 ```
@@ -94,12 +94,13 @@ numr-calculator {
   --numr-token-unit: #f4e878;
   --numr-token-currency: #f4c244;
   --numr-token-comment: #7d7868;
+  --numr-token-label: #9aa0ab;
   --numr-token-text: #eceef4;
   --numr-token-punctuation: #a8a498;
 }
 ```
 
-Typography uses `--numr-font`, `--numr-font-mono`, `--numr-font-size`, and `--numr-line-height`. The open shadow root exposes the `container`, `header`, `editor`, and `footer` CSS parts.
+Typography uses `--numr-font`, `--numr-font-mono`, `--numr-font-size`, and `--numr-line-height`. `--numr-text-width` (80ch by default) limits the text column while line wrapping is on, so on a wide screen the results stay next to the text. The open shadow root exposes the `container`, `header`, `editor`, and `footer` CSS parts.
 
 ## Local Development
 

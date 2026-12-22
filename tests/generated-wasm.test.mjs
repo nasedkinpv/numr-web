@@ -7,6 +7,7 @@ import { RatesService } from "../src/shared/rates-service.js";
 import init, { WasmEngine } from "../pkg/core/numr_core.js";
 import initEditor, {
 	expressionPrefixUtf16Len,
+	separatorTitle,
 	tokenize,
 } from "../pkg/editor/numr_editor.js";
 
@@ -41,6 +42,17 @@ test("numeric literals stay intact across the editor and document evaluator", as
 	} finally {
 		engine.free();
 	}
+});
+
+test("labels and separators reach the web editor", async () => {
+	await initializeEditor();
+	assert.deepEqual(JSON.parse(tokenize("Rent (march): 850"))[0], {
+		text: "Rent (march):",
+		token_type: "label",
+	});
+	assert.equal(separatorTitle("# --- Home"), "Home");
+	assert.equal(separatorTitle("# ---"), "");
+	assert.equal(separatorTitle("# Home"), undefined);
 });
 
 test("generated WASM rounds stored values with midpoint-even ties and bounded precision", async () => {

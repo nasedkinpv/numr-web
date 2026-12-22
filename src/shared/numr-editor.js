@@ -88,6 +88,15 @@ class ResultMarker extends GutterMarker {
 	}
 }
 
+/** Continues the rule of a separator line across the results column. */
+const separatorMarker = new (class extends GutterMarker {
+	toDOM() {
+		const marker = document.createElement("span");
+		marker.className = "numr-separator-rule";
+		return marker;
+	}
+})();
+
 function evaluationChanged(update) {
 	return (
 		update.docChanged ||
@@ -140,6 +149,7 @@ function resultsGutter(session) {
 		renderEmptyElements: true,
 		lineMarker(view, block) {
 			const line = view.state.doc.lineAt(block.from);
+			if (session.separatorTitle(line.text) !== undefined) return separatorMarker;
 			const result = view.state.field(evaluationField).results[line.number - 1];
 			return result && !result.is_empty && !result.is_error
 				? new ResultMarker(
@@ -262,6 +272,66 @@ function syntaxHighlighting(session) {
 	);
 }
 
+const separatorLine = Decoration.line({ class: "numr-separator" });
+const titledSeparatorLine = Decoration.line({
+	class: "numr-separator numr-separator-titled",
+});
+const hiddenSource = Decoration.replace({});
+
+/** Shows separator comments as a title and a rule; a line being edited keeps its source. */
+function separators(session) {
+	return ViewPlugin.fromClass(
+		class {
+			constructor(view) {
+				this.decorations = this.build(view);
+			}
+
+			update(update) {
+				if (
+					update.docChanged ||
+					update.selectionSet ||
+					update.focusChanged ||
+					update.viewportChanged
+				) {
+					this.decorations = this.build(update.view);
+				}
+			}
+
+			build(view) {
+				const { doc, selection } = view.state;
+				const decorations = [];
+				const last = doc.lineAt(view.viewport.to).number;
+				for (
+					let number = doc.lineAt(view.viewport.from).number;
+					number <= last;
+					number += 1
+				) {
+					const line = doc.line(number);
+					const title = session.separatorTitle(line.text);
+					const edited =
+						view.hasFocus &&
+						selection.ranges.some(
+							({ from, to }) => from <= line.to && to >= line.from,
+						);
+					if (title === undefined || edited) continue;
+
+					const from = title
+						? line.from + line.text.lastIndexOf(title)
+						: line.to;
+					const to = from + title.length;
+					decorations.push(
+						(title ? titledSeparatorLine : separatorLine).range(line.from),
+					);
+					decorations.push(hiddenSource.range(line.from, from));
+					if (to < line.to) decorations.push(hiddenSource.range(to, line.to));
+				}
+				return Decoration.set(decorations, true);
+			}
+		},
+		{ decorations: (plugin) => plugin.decorations },
+	);
+}
+
 const editorTheme = EditorView.theme(
 	{
 		"&": {
@@ -291,7 +361,11 @@ const editorTheme = EditorView.theme(
 			padding: "0.5rem 0",
 			caretColor: "var(--numr-accent, #eceef4)",
 		},
-		".cm-content.cm-lineWrapping": { minWidth: "0" },
+		// On a wide screen the results stay next to the text, not at the far edge.
+		".cm-content.cm-lineWrapping": {
+			minWidth: "0",
+			maxWidth: "calc(var(--numr-text-width, 80ch) + 1.5rem)",
+		},
 		".cm-line": { padding: "0 0.75rem" },
 		".cm-gutters": {
 			backgroundColor: "var(--numr-bg-primary, #1a1c1e)",
@@ -322,6 +396,28 @@ const editorTheme = EditorView.theme(
 			position: "absolute",
 			top: "0",
 			right: "0.75rem",
+		},
+		".cm-line.numr-separator": {
+			paddingRight: "0",
+			overflow: "hidden",
+			whiteSpace: "nowrap",
+			fontWeight: "600",
+		},
+		".numr-separator .numr-token-comment": {
+			color: "inherit",
+			fontStyle: "normal",
+		},
+		// The same box on both sides keeps the two halves of the rule on one height.
+		".numr-separator::after, .numr-separator-rule": {
+			content: "''",
+			display: "inline-block",
+			width: "100%",
+			verticalAlign: "middle",
+			borderTop: "1px solid var(--numr-token-comment, #7d7868)",
+		},
+		".numr-separator-titled::after": { marginLeft: "0.75rem" },
+		".numr-results .cm-gutterElement:has(> .numr-separator-rule)": {
+			paddingLeft: "0",
 		},
 		".numr-line-number": {
 			position: "relative",
@@ -359,6 +455,7 @@ const editorTheme = EditorView.theme(
 			color: "var(--numr-token-comment, #7d7868)",
 			fontStyle: "italic",
 		},
+		".numr-token-label": { color: "var(--numr-token-label, #9aa0ab)" },
 		".numr-token-text": { color: "var(--numr-token-text, #eceef4)" },
 		".numr-token-punctuation": {
 			color: "var(--numr-token-punctuation, #a8a498)",
@@ -439,6 +536,7 @@ export class NumrEditor {
 			resultsGutter(this.session),
 			resultAlignment,
 			syntaxHighlighting(this.session),
+			separators(this.session),
 			editorTheme,
 		];
 	}
