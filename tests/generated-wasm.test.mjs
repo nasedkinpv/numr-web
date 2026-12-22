@@ -31,10 +31,10 @@ test("numeric literals stay intact across the editor and document evaluator", as
 	await initializeEditor();
 	const engine = new WasmEngine();
 	try {
-		const content = ".5\n.25 * 4\n1_000\n1.5.2\ncoffee: .5 * 4\n1__000\n2 + * 3";
+		const content = ".5\n.25 * 4\n1_000\n1.5.2\ncoffee: .5 * 4\n1__000\n2 + * 3\nItem 1: 500\nQ1 revenue = 1200";
 		const { results } = JSON.parse(engine.eval_document_full(content));
 		assert.deepEqual(results.map(row => row.is_error ? null : row.result),
-			["0.50", "1", "1000", null, "2", null, null]);
+			["0.50", "1", "1000", null, "2", null, null, "500", "1200"]);
 		const numbers = JSON.parse(tokenize("-.5 + 1_000.2_5"))
 			.filter(token => token.token_type === "number");
 		assert.deepEqual(numbers.map(token => token.text), ["-.5", "1_000.2_5"]);
