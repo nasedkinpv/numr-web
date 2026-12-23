@@ -31,7 +31,7 @@ The web interface for [numr](https://github.com/nasedkinpv/numr), powered by the
 Use `<numr-calculator>` on any page:
 
 ```html
-<script type="module" src="https://numr.cc/numr-calculator.js?v=45cd54a65e"></script>
+<script type="module" src="https://numr.cc/numr-calculator.js?v=eb4e7de0df"></script>
 
 <numr-calculator autosave></numr-calculator>
 ```
